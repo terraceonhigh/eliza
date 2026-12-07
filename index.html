@@ -57,6 +57,12 @@ form .pill{width:44px;height:44px;padding:0;font-size:18px;background:var(--rose
 .inv div{display:flex;justify-content:space-between;gap:10px}
 .inv .tot{font-weight:800;border-top:1px solid #ccc;margin-top:4px;padding-top:4px}
 .perks{padding-left:0;list-style:none;margin:10px 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.incogbar{display:none;text-align:center;font-size:13px;color:#fff;background:var(--ink);padding:6px 12px}
+body.incog .incogbar{display:block}
+body.incog{background:linear-gradient(160deg,#b9c7ba 0%,#d9dbd2 45%,#dcc6c0 100%) fixed}
+#incog[aria-pressed=true]{background:var(--ink);color:#fff}
+.hist div{cursor:pointer}
+.hist div.cur{background:var(--card);color:var(--ink);font-weight:700}
 .stamp{display:inline-block;transform:rotate(-8deg);border:3px solid #c8463a;color:#c8463a;font-weight:800;padding:2px 10px;border-radius:6px;letter-spacing:1px;margin:6px 0}
 @media (max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-110%);transition:transform .25s;background:#eef0e6}aside.on{transform:none}.menu{display:inline-flex}.timer{margin-left:0}}
 </style></head><body>
@@ -65,15 +71,18 @@ form .pill{width:44px;height:44px;padding:0;font-size:18px;background:var(--rose
 <button class="pill" id="new">＋ New session</button>
 <div class="hist" id="hist"></div>
 <button class="pill ghost" id="up">✨ Eliza Plus</button>
+<button class="pill ghost" id="forget" style="font-size:13px">🧹 Forget everything</button>
 <div class="frame"><div class="diploma">Institute of Pattern Matching<br><i>(Correspondence)</i><b>Doctor of Philosophy</b>conferred upon ELIZA<br>MDCCCCLXVI<br><span class="seal">IPM</span></div></div>
 <div class="fern">🪴 <i>the office fern (also not licensed)</i></div></aside>
 <main>
 <header><button class="pill ghost menu" id="menu" aria-label="Menu">☰</button>
+<button class="chip" id="incog" aria-pressed="false" style="cursor:pointer;font:inherit;font-weight:600;font-size:14px">🕶️ Incognito</button>
 <label class="chip">🧠 <select id="model" aria-label="Model"><option value="vienna">Vienna · our best</option><option value="manhattan">Manhattan · better</option><option value="sedona">Sedona · good</option></select></label>
 <span class="chip timer">⏳ <span id="clock">00:00</span> / 50:00 · <button class="pill ghost" id="end" style="padding:2px 10px;font-size:13px">End session</button></span></header>
+<div class="incogbar" id="incogbar">🕶️ Incognito: Eliza won't write this down. (She has the memory of a 1966 mainframe anyway.)</div>
 <div id="log"><div class="wrap" id="w"><div class="hello"><div class="blob"></div><div class="breath" id="breath">Breathe in…</div>
 <h1>Hi there. How are you <i>really</i> feeling?</h1><p>This is a safe, judgment-free space.<sup>*</sup></p>
-<div class="badges"><span class="badge">🔥 1-day streak</span><span class="badge">💛 Eliza remembers you <small>(she doesn't)</small></span><span class="badge">🌿 37 evidence-based rules</span></div></div></div></div>
+<div class="badges"><span class="badge">🔥 1-day streak</span><span class="badge">💛 Eliza remembers you <small>(on this device only)</small></span><span class="badge">🌿 37 evidence-based rules</span></div></div></div></div>
 <form id="f"><input id="i" autocomplete="off" placeholder="Share what's on your heart…" aria-label="Message"><button class="pill" aria-label="Send">↑</button></form>
 <div class="fine"><sup>*</sup><b>For entertainment purposes only.</b> Parody. Eliza is not therapy and not a licensed anything. Eliza is 37 regular expressions from 1966 with a mail-order PhD. Nothing you type leaves your browser. In crisis in Canada, call or text 9-8-8.</div>
 </main></div>
@@ -127,23 +136,40 @@ if(!member()){model.value="manhattan";model.querySelector('[value=vienna]').text
 let lastModel=model.value;model.onchange=()=>{if(model.value==="vienna"&&!member()){$("plus").classList.add("on");model.value=lastModel}else lastModel=model.value};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("on"));
 $("menu").onclick=()=>$("side").classList.toggle("on");
-$("new").onclick=()=>location.reload();
-let bi=0;const bt=setInterval(()=>{const b=$("breath");if(!b)return clearInterval(bt);b.textContent=["Breathe in…","Hold…","Breathe out…","Hold…"][++bi%4]},2000);
+
+let bi=0;setInterval(()=>{const b=$("breath");if(!b)return;b.textContent=["Breathe in…","Hold…","Breathe out…","Hold…"][++bi%4]},2000);
 const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
 $("end").onclick=()=>{const rows=[["50-minute hour","$150.00"],[`Active listening (${stats.n} msg)`,"$0.00"],[`Pronoun reflections ×${stats.swaps}`,"$0.00"],[`Mentions of your mother ×${stats.mother}`,"$0.00"],["Insight","$0.00"],["Fern upkeep","$0.00"]];
  $("inv").innerHTML="";rows.forEach(([a,b])=>{const d=document.createElement("div");d.innerHTML="<span></span><span></span>";d.children[0].textContent=a;d.children[1].textContent=b;$("inv").append(d)});
  const tt=document.createElement("div");tt.className="tot";tt.innerHTML="<span>Total due</span><span>$150.00</span>";$("inv").append(tt);$("bill").classList.add("on")};
 function add(cls,txt,tag="div"){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;w.append(d);log.scrollTop=log.scrollHeight;return d}
-let first=true;
+/* Local state: sessions live in this browser's localStorage only. Incognito saves nothing. */
+const KEY="eliza-sessions",HELLO=w.innerHTML;
+let sessions=[];try{sessions=JSON.parse(store.get(KEY)||"[]")||[]}catch(e){sessions=[]}
+let cur=null,incog=false,first=true;
+const save=()=>{if(!incog)store.set(KEY,JSON.stringify(sessions.slice(0,50)))};
+function renderHist(){const h=$("hist");h.innerHTML="";sessions.forEach(x=>{const d=document.createElement("div");d.textContent=x.title;if(cur&&x.id===cur.id)d.className="cur";d.onclick=()=>openSession(x.id);h.append(d)})}
+function reset(){stats={n:0,swaps:0,mother:0};mins=0;first=true}
+function newSession(){cur=null;reset();w.innerHTML=HELLO;renderHist();$("side").classList.remove("on")}
+function openSession(id){const x=sessions.find(y=>y.id===id);if(!x)return;cur=x;reset();first=false;w.innerHTML="";
+ x.msgs.forEach(m=>add(m.who==="u"?"msg u":"msg e",m.text));stats.n=x.msgs.filter(m=>m.who==="u").length;renderHist();$("side").classList.remove("on")}
+function record(sess,who,text){if(!sess)return;sess.msgs.push({who,text});if(sess.msgs.length>200)sess.msgs.splice(0,sess.msgs.length-200);if(!sess.incog)save()}
+$("new").onclick=newSession;
+$("incog").onclick=()=>{incog=!incog;$("incog").setAttribute("aria-pressed",incog);document.body.classList.toggle("incog",incog);newSession()};
+$("forget").onclick=()=>{if(!confirm("Forget every saved session on this device?"))return;sessions=[];try{localStorage.removeItem(KEY)}catch(e){}newSession()};
+renderHist();
 $("f").onsubmit=e=>{e.preventDefault();const t=i.value;if(!t.trim())return;i.value="";stats.n++;
- if(first){w.innerHTML="";first=false;const h=document.createElement("div");h.textContent=t.slice(0,40);$("hist").prepend(h)}
+ if(first){w.innerHTML="";first=false;
+  cur={id:Date.now().toString(36),title:t.slice(0,40),ts:Date.now(),msgs:[],incog};
+  if(!incog){sessions.unshift(cur);renderHist()}}
+ const sess=cur;record(sess,"u",t);
  add("msg u",t);const m=model.value,{r,tr}=respond(t,m);
- if(m==="sedona"){add("msg e",r);return}
+ if(m==="sedona"){add("msg e",r);record(sess,"e",r);return}
  const vienna=m==="vienna",secs=vienna?14+Math.random()*8:2.5+Math.random()*1.5;
  const ty=add("typing",vienna?"Eliza is reflecting…":"Eliza is checking her watch…");
  const stall=["Reviewing your file…","Consulting Dr. Freud…","Lighting a candle…","Adjusting the fern…","Re-reading the diploma…","Letting the silence sit…","Taking a meaningful pause…","Nodding slowly…"];
  let k=0;const iv=vienna?setInterval(()=>{ty.textContent=stall[k++%stall.length]},1800):null;
- setTimeout(()=>{if(iv)clearInterval(iv);ty.remove();
+ setTimeout(()=>{if(iv)clearInterval(iv);ty.remove();record(sess,"e",r);if(cur!==sess)return;
   const d=add("",null,"details");const sm=document.createElement("summary");sm.textContent=`Reflected for ${secs.toFixed(1)} seconds`;
   const extra=vienna?["Reviewed your file. It was empty.","Called Dr. Freud for a second opinion. Voicemail.","Lit a candle.","Adjusted the fern.","Let the silence sit for "+(secs-6).toFixed(1)+" seconds so it would feel deep."]:[];
   const ol=document.createElement("ol");[...tr,...extra].forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.append(li)});d.append(sm,ol);
