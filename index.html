@@ -1,96 +1,130 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eliza</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Eliza: AI-powered emotional wellness. (A 1966 script with a mail-order PhD.)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--red:#e8352e;--yel:#ffc928;--blu:#1f6fd6;--grn:#2fb24c;--ink:#1d2340;--paper:#fff8ea;--card:#ffffff;--line:#1d2340}
+:root{--sage:#cfe0cf;--sage2:#9dbb9f;--blush:#f5ddd6;--rose:#d98f86;--ink:#3c4a40;--soft:#6f7d72;--card:rgba(255,255,255,.72);--wood:#7a4b2a;--wood2:#a86a3c}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif}
+html,body{margin:0;height:100%;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(160deg,var(--sage) 0%,#eef0e6 45%,var(--blush) 100%) fixed}
 .app{display:flex;height:100%}
-aside{width:250px;background:var(--blu);color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;border-right:4px solid var(--line)}
-.logo{font-weight:800;font-size:30px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
-.logo b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--yel);color:var(--red);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
-.btn{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--line);border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 var(--line);background:var(--yel);color:var(--ink)}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.hist{font-size:15px;opacity:.95;display:flex;flex-direction:column;gap:6px;overflow:auto}
-.hist div{background:rgba(255,255,255,.15);border-radius:10px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan{margin-top:auto;background:var(--grn);border:3px solid var(--line);border-radius:14px;padding:8px;font-size:14px;box-shadow:0 4px 0 var(--line)}
+aside{width:270px;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px);border-right:1px solid rgba(60,74,64,.1)}
+.logo{font:700 28px Fraunces,serif;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--rose));display:inline-block;animation:breathe 8s ease-in-out infinite}
+.tag{font-size:13px;color:var(--soft);margin-top:-10px}
+.pill{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:var(--ink);color:#fff}
+.pill.ghost{background:var(--card);color:var(--ink);border:1px solid rgba(60,74,64,.15)}
+.hist{font-size:14px;display:flex;flex-direction:column;gap:4px;overflow:auto;color:var(--soft)}
+.hist div{padding:4px 8px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist div:hover{background:var(--card)}
+.frame{margin-top:auto;background:linear-gradient(135deg,var(--wood2),var(--wood));padding:9px;border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.25);transform:rotate(-1.5deg)}
+.diploma{background:#fbf6e6;padding:10px 8px;text-align:center;font:12px/1.3 Fraunces,serif;color:#4a3a28;border:1px solid #d8c9a2}
+.diploma b{display:block;font-size:15px;margin:3px 0}
+.diploma .seal{display:inline-block;width:22px;height:22px;border-radius:50%;background:#c8463a;color:#fff;font-size:10px;line-height:22px;margin-top:4px}
+.fern{font-size:13px;color:var(--soft);text-align:center}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
-header{display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+header{display:flex;gap:10px;align-items:center;padding:12px 18px;flex-wrap:wrap}
 .menu{display:none}
-select{font:inherit;font-weight:800;border:3px solid var(--line);border-radius:16px;padding:6px 10px;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--line);appearance:none;cursor:pointer}
-.dial{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:4px 12px;box-shadow:0 4px 0 var(--line);font-weight:700}
-.dial input{accent-color:var(--grn);width:110px}
-#log{flex:1;overflow-y:auto;padding:8px 16px 20px}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.hello{text-align:center;margin-top:12vh}
-.hello h1{font-size:40px;margin:0;font-weight:800}
-.hello h1 span{color:var(--red)}
-.msg{max-width:85%;padding:10px 14px;border-radius:20px;border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
-.u{align-self:flex-end;background:var(--yel)}
-.e{align-self:flex-start;background:var(--card)}
-details{align-self:flex-start;max-width:85%;font-size:14px;background:#e9f1ff;border:2px dashed var(--blu);border-radius:14px;padding:6px 12px}
-details summary{cursor:pointer;font-weight:700;color:var(--blu)}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid rgba(60,74,64,.12);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+select{font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.timer{margin-left:auto}
+#log{flex:1;overflow-y:auto;padding:8px 18px 20px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hello{text-align:center;margin-top:7vh}
+.blob{width:150px;height:150px;margin:0 auto 18px;border-radius:46% 54% 52% 48%/50% 45% 55% 50%;background:radial-gradient(circle at 35% 30%,#fff 0%,var(--blush) 35%,var(--rose) 100%);animation:breathe 8s ease-in-out infinite;box-shadow:0 0 60px rgba(217,143,134,.45)}
+@keyframes breathe{0%,100%{transform:scale(.82)}50%{transform:scale(1.06)}}
+.breath{color:var(--soft);font-style:italic;font-family:Fraunces,serif;min-height:1.5em}
+.hello h1{font:500 34px/1.2 Fraunces,serif;margin:10px 0 6px}
+.hello p{color:var(--soft);margin:0}
+.badges{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.badge{font-size:13px;background:var(--card);border-radius:999px;padding:4px 12px}
+.badge small{opacity:.6}
+.msg{max-width:84%;padding:11px 16px;border-radius:22px}
+.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.e{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px;box-shadow:0 2px 10px rgba(60,74,64,.07)}
+details{align-self:flex-start;max-width:84%;font-size:14px;color:var(--soft);background:rgba(255,255,255,.45);border-radius:14px;padding:6px 14px}
+details summary{cursor:pointer;font-weight:600;font-style:italic;font-family:Fraunces,serif}
 details ol{margin:6px 0 2px;padding-left:20px}
-.typing{align-self:flex-start;font-weight:700;color:var(--blu)}
-form{max-width:760px;width:calc(100% - 32px);margin:0 auto 6px;display:flex;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:8px;box-shadow:0 5px 0 var(--line)}
-form input{flex:1;border:0;outline:none;font:inherit;background:transparent;padding:4px 8px;min-width:0}
-form .btn{background:var(--grn);color:#fff;border-radius:50%;width:46px;height:46px;padding:0;font-size:22px}
-.fine{text-align:center;font-size:13px;opacity:.75;padding:0 16px 10px}
-.modal{position:fixed;inset:0;background:rgba(29,35,64,.5);display:none;place-items:center;padding:16px}
+.typing{align-self:flex-start;color:var(--soft);font-style:italic}
+form{max-width:720px;width:calc(100% - 36px);margin:0 auto 6px;display:flex;gap:8px;background:#fff;border-radius:28px;padding:8px 8px 8px 16px;box-shadow:0 6px 24px rgba(60,74,64,.12)}
+form input{flex:1;border:0;outline:none;font:inherit;background:transparent;min-width:0}
+form .pill{width:44px;height:44px;padding:0;font-size:18px;background:var(--rose)}
+.fine{text-align:center;font-size:12px;color:var(--soft);padding:0 18px 10px}
+.modal{position:fixed;inset:0;background:rgba(60,74,64,.35);backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;z-index:9}
 .modal.on{display:grid}
-.modal div{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:20px;max-width:380px;box-shadow:0 6px 0 var(--line);text-align:center}
-@media (max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-110%);transition:transform .2s}aside.on{transform:none}.menu{display:inline-block}.dial input{width:80px}}
+.sheet{background:#fffdf8;border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.sheet h2{font:700 22px Fraunces,serif;margin:0 0 4px}
+.inv{font:14px/1.6 ui-monospace,Menlo,monospace;border-top:1px dashed #bbb;border-bottom:1px dashed #bbb;padding:8px 0;margin:10px 0}
+.inv div{display:flex;justify-content:space-between;gap:10px}
+.inv .tot{font-weight:800;border-top:1px solid #ccc;margin-top:4px;padding-top:4px}
+.stamp{display:inline-block;transform:rotate(-8deg);border:3px solid #c8463a;color:#c8463a;font-weight:800;padding:2px 10px;border-radius:6px;letter-spacing:1px;margin:6px 0}
+@media (max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-110%);transition:transform .25s;background:#eef0e6}aside.on{transform:none}.menu{display:inline-flex}.timer{margin-left:0}}
 </style></head><body>
 <div class="app">
-<aside id="side"><div class="logo"><b>E</b>Eliza</div>
-<button class="btn" id="new">+ New chat</button>
+<aside id="side"><div class="logo"><i></i>Eliza</div><div class="tag">AI-powered emotional wellness™</div>
+<button class="pill" id="new">＋ New session</button>
 <div class="hist" id="hist"></div>
-<div class="plan">Free plan · <b>∞</b> messages left<br><button class="btn" id="up" style="margin-top:6px;background:var(--yel)">Upgrade to Pro ✨</button></div></aside>
+<button class="pill ghost" id="up">✨ Eliza Plus</button>
+<div class="frame"><div class="diploma">Institute of Pattern Matching<br><i>(Correspondence)</i><b>Doctor of Philosophy</b>conferred upon ELIZA<br>MDCCCCLXVI<br><span class="seal">IPM</span></div></div>
+<div class="fern">🪴 <i>the office fern (also not licensed)</i></div></aside>
 <main>
-<header><button class="btn menu" id="menu" aria-label="Menu">☰</button>
-<select id="model" aria-label="Model">
-<option value="std">Eliza 1966</option><option value="turbo">Eliza 1966 Turbo</option>
-<option value="nano">Eliza Nano</option><option value="max">Eliza Max</option><option value="pro">Eliza Pro 🔒</option></select>
-<label class="dial">Effort <input id="effort" type="range" min="0" max="3" value="1" aria-label="Effort"><span id="eff">Medium</span></label></header>
-<div id="log"><div class="wrap" id="w"><div class="hello"><h1>How does that make <span>you</span> feel?</h1><p>Ask Eliza anything. She has 37 rules and she knows how to use them.</p></div></div></div>
-<form id="f"><input id="i" autocomplete="off" placeholder="Message Eliza…" aria-label="Message"><button class="btn" aria-label="Send">↑</button></form>
-<div class="fine">Eliza can make mistakes. Eliza is a 1966 pattern-matcher, not a therapist. In crisis in Canada, call or text 9-8-8.</div>
+<header><button class="pill ghost menu" id="menu" aria-label="Menu">☰</button>
+<label class="chip">🧠 <select id="model" aria-label="Model"><option value="vienna">Vienna · our best</option><option value="victoria">Victoria · better</option><option value="mojave">Mojave · good</option></select></label>
+<span class="chip timer">⏳ <span id="clock">00:00</span> / 50:00 · <button class="pill ghost" id="end" style="padding:2px 10px;font-size:13px">End session</button></span></header>
+<div id="log"><div class="wrap" id="w"><div class="hello"><div class="blob"></div><div class="breath" id="breath">Breathe in…</div>
+<h1>Hi there. How are you <i>really</i> feeling?</h1><p>This is a safe, judgment-free space.<sup>*</sup></p>
+<div class="badges"><span class="badge">🔥 1-day streak</span><span class="badge">💛 Eliza remembers you <small>(she doesn't)</small></span><span class="badge">🌿 37 evidence-based rules</span></div></div></div></div>
+<form id="f"><input id="i" autocomplete="off" placeholder="Share what's on your heart…" aria-label="Message"><button class="pill" aria-label="Send">↑</button></form>
+<div class="fine"><sup>*</sup>Eliza is not a licensed therapist. Eliza is 37 regular expressions from 1966 with a mail-order PhD. Nothing you type leaves your browser. In crisis in Canada, call or text 9-8-8.</div>
 </main></div>
-<div class="modal" id="modal"><div><h2 style="margin:0 0 6px">Eliza Pro ✨</h2><p>Unlock the same 37 rules, but in a nicer font, for just <b>$150/hour</b>.</p><p style="font-size:14px">(It's the same model. Please go on.)</p><button class="btn" id="ok">Maybe later</button></div></div>
+<div class="modal" id="plus"><div class="sheet"><h2>Eliza Plus ✨</h2><p>Unlimited sessions with the same 37 rules, now with a softer font and a second fern.</p><p><b>$150 / 50-minute hour.</b> Billed hourly. Insurance not accepted.</p><p style="font-size:13px;color:var(--soft)">(It's the same model. How does that make you feel?)</p><button class="pill" data-close>Maybe later</button></div></div>
+<div class="modal" id="bill"><div class="sheet"><h2>Thank you for sharing.</h2><div style="color:var(--soft);font-size:14px">Invoice #1966 · Eliza, PhD (Corresp.)</div><div class="inv" id="inv"></div><div class="stamp">INSURANCE NOT ACCEPTED</div><p style="font-size:13px;color:var(--soft)">Please settle with the fern on your way out. Same time next week?</p><button class="pill" data-close>Book again 💛</button></div></div>
 <script>
 const D={"reflect": {"am": "are", "was": "were", "i": "you", "i'd": "you would", "i've": "you have", "i'll": "you will", "i'm": "you are", "my": "your", "are": "am", "you've": "I have", "you'll": "I will", "your": "my", "yours": "mine", "you": "me", "me": "you", "myself": "yourself", "yourself": "myself", "mine": "yours"}, "script": [["i need (.*)", ["Why do you need %1?", "Would it really help you to get %1?", "Are you sure you need %1?"]], ["why don'?t you ([^\\?]*)\\??", ["Do you really think I don't %1?", "Perhaps eventually I will %1.", "Do you really want me to %1?"]], ["why can'?t i ([^\\?]*)\\??", ["Do you think you should be able to %1?", "If you could %1, what would you do?", "Have you really tried?"]], ["i can'?t (.*)", ["How do you know you can't %1?", "Perhaps you could %1 if you tried.", "What would it take for you to %1?"]], ["i am (.*)", ["Did you come to me because you are %1?", "How long have you been %1?", "How do you feel about being %1?"]], ["i'?m (.*)", ["How does being %1 make you feel?", "Do you enjoy being %1?", "Why do you tell me you're %1?", "Why do you think you're %1?"]], ["are you ([^\\?]*)\\??", ["Why does it matter whether I am %1?", "Would you prefer it if I were not %1?", "Perhaps you believe I am %1."]], ["what (.*)", ["Why do you ask?", "How would an answer to that help you?", "What do you think?"]], ["how (.*)", ["How do you suppose?", "Perhaps you can answer your own question.", "What is it you're really asking?"]], ["because (.*)", ["Is that the real reason?", "What other reasons come to mind?", "If %1, what else must be true?"]], ["(.*) sorry (.*)", ["There are many times when no apology is needed.", "What feelings do you have when you apologize?"]], ["(hello|hi|hey)\\b(.*)", ["Hello. How are you feeling today?", "Hi there. What's on your mind?", "Hello. What brings you here tonight?"]], ["i think (.*)", ["Do you doubt %1?", "Do you really think so?", "But you're not sure %1?"]], ["(.*) friend(.*)", ["Tell me more about your friends.", "When you think of a friend, what comes to mind?", "Why don't you tell me about a childhood friend?"]], ["yes", ["You seem quite sure.", "OK, but can you elaborate a bit?"]], ["(.*) computer(.*)|(.*) (ai|bot|robot)\\b(.*)", ["Are you really talking about me?", "Does it seem strange to talk to a computer?", "How do computers make you feel?", "Do you feel threatened by computers?"]], ["is it (.*)", ["Do you think it is %1?", "Perhaps it's %1. What do you think?", "If it were %1, what would you do?"]], ["it is (.*)", ["You seem very certain.", "If I told you that it probably isn't %1, what would you feel?"]], ["can you ([^\\?]*)\\??", ["What makes you think I can't %1?", "If I could %1, then what?", "Why do you ask if I can %1?"]], ["can i ([^\\?]*)\\??", ["Perhaps you don't want to %1.", "Do you want to be able to %1?", "If you could %1, would you?"]], ["you are (.*)", ["Why do you think I am %1?", "Does it please you to think that I'm %1?", "Perhaps you would like me to be %1.", "Perhaps you're really talking about yourself?"]], ["you'?re (.*)", ["Why do you say I am %1?", "Why do you think I am %1?", "Are we talking about you, or me?"]], ["i don'?t (.*)", ["Don't you really %1?", "Why don't you %1?", "Do you want to %1?"]], ["i feel (.*)", ["Good, tell me more about these feelings.", "Do you often feel %1?", "When do you usually feel %1?", "When you feel %1, what do you do?"]], ["i have (.*)", ["Why do you tell me that you've %1?", "Have you really %1?", "Now that you have %1, what will you do next?"]], ["i would (.*)", ["Could you explain why you would %1?", "Why would you %1?", "Who else knows that you would %1?"]], ["is there (.*)", ["Do you think there is %1?", "It's likely that there is %1.", "Would you like there to be %1?"]], ["my (.*)", ["I see, your %1.", "Why do you say that your %1?", "When your %1, how do you feel?"]], ["you (.*)", ["We should be discussing you, not me.", "Why do you say that about me?", "Why do you care whether I %1?"]], ["why (.*)", ["Why don't you tell me the reason why %1?", "Why do you think %1?"]], ["i want (.*)", ["What would it mean to you if you got %1?", "Why do you want %1?", "What would you do if you got %1?", "If you got %1, then what would you do?"]], ["(.*) (mother|mum|mom)(.*)", ["Tell me more about your mother.", "What was your relationship with your mother like?", "How do you feel about your mother?", "How does this relate to your feelings today?", "Good family relations are important."]], ["(.*) (father|dad)(.*)", ["Tell me more about your father.", "How did your father make you feel?", "How do you feel about your father?", "Does your relationship with your father relate to your feelings today?"]], ["(.*) (child|kid)(.*)", ["Did you have close friends as a child?", "What is your favorite childhood memory?", "Do you remember any dreams or nightmares from childhood?"]], ["(.*)\\?", ["Why do you ask that?", "Please consider whether you can answer your own question.", "Perhaps the answer lies within yourself?", "Why don't you tell me?"]], ["(quit|bye|goodbye|goodnight|good night)\\b.*", ["Thank you for talking to me.", "Good-bye.", "Thank you, that will be $150. Have a good night!"]], ["(.*)", ["Please tell me more.", "Let's change focus a bit... Tell me about your family.", "Can you elaborate on that?", "Why do you say that %1?", "I see.", "Very interesting.", "%1.", "I see. And what does that tell you?", "How does that make you feel?", "How do you feel when you say that?"]]], "crisis": "\\b(suicid\\w*|kill (my ?self|me)|end (it all|my life)|self[- ]harm|hurt (my ?self)|want to die|don'?t want to (live|be alive))\\b", "crisisReply": "I'm only a 1966 pattern-matcher, and this deserves a real person. In Canada you can call or text 9-8-8 any time (suicide crisis helpline), or call 911 if you're in danger. Concierge is right here in your other DM too."};
 const S=D.script.map(([p,r])=>[p,new RegExp("^(?:"+p+")$","i"),r]);
 const C=new RegExp(D.crisis,"i");
-const EFF=["Low","Medium","High","Ultra"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const FAM=/\b(mother|mum|mom|father|dad|family|parents?|child(hood)?)\b/i;
 const refl=s=>s.split(/\s+/).map(w=>D.reflect[w.toLowerCase()]??w).join(" ");
-function respond(t,model){t=t.trim().replace(/[.!]+$/,"");const tr=[];
- if(C.test(t)){tr.push("Crisis words detected; skipping the 1966 script.");return{r:D.crisisReply,tr}}
- if(model==="nano"){tr.push("Nano has one rule.");return{r:"Please go on.",tr}}
- for(let k=0;k<S.length;k++){const[p,rx,rs]=S[k];const m=t.match(rx);if(!m)continue;
-  tr.push(`Tried ${k} rule${k==1?"":"s"} that didn't match.`);tr.push(`Matched rule ${k+1}/${S.length}: /${p.length>40?p.slice(0,40)+"…":p}/`);
+let stats={n:0,swaps:0,mother:0};
+function base(t,tr){for(let k=0;k<S.length;k++){const[p,rx,rs]=S[k];const m=t.match(rx);if(!m)continue;
+  tr.push(`Skipped ${k} rule${k==1?"":"s"} that didn't fit.`);tr.push(`Matched rule ${k+1} of ${S.length}: /${p.length>40?p.slice(0,40)+"…":p}/`);
   const n=Math.floor(Math.random()*rs.length);let r=rs[n];tr.push(`Rolled a die: response ${n+1} of ${rs.length}.`);
   const g=m.slice(1).find(x=>x)||"";
-  if(r.includes("%1")){if(g){const rf=refl(g).replace(/^[ ?.!]+|[ ?.!]+$/g,"");tr.push(`Swapped pronouns: "${g}" → "${rf}".`);r=r.replace("%1",rf)}else r="Please go on."}
-  if(model==="max"&&!/feel/.test(r)){r+=" How does that make you feel?";tr.push("Max mode: appended a feeling.")}
-  return{r,tr}}
- return{r:"Please go on.",tr:["Nothing matched. Said the safe thing."]}}
-const w=document.getElementById("w"),log=document.getElementById("log"),i=document.getElementById("i"),
- eff=document.getElementById("effort"),effl=document.getElementById("eff"),model=document.getElementById("model");
-eff.oninput=()=>effl.textContent=EFF[eff.value];
-let last="std";model.onchange=()=>{if(model.value==="pro"){document.getElementById("modal").classList.add("on");model.value=last}else last=model.value};
-document.getElementById("up").onclick=()=>document.getElementById("modal").classList.add("on");
-document.getElementById("ok").onclick=()=>document.getElementById("modal").classList.remove("on");
-document.getElementById("menu").onclick=()=>document.getElementById("side").classList.toggle("on");
-document.getElementById("new").onclick=()=>location.reload();
+  if(r.includes("%1")){if(g){const rf=refl(g).replace(/^[ ?.!]+|[ ?.!]+$/g,"");tr.push(`Swapped pronouns: "${g}" → "${rf}".`);stats.swaps++;r=r.replace("%1",rf)}else r="Please go on."}
+  return{r,fam:/mother|father|family|child/i.test(p)||FAM.test(t)}}
+ return{r:"Please go on.",fam:false}}
+function respond(t,model){t=t.trim().replace(/[.!]+$/,"");const tr=[];
+ if(C.test(t)){tr.push("Heard something serious. Dropped the act.");return{r:D.crisisReply,tr}}
+ if(model==="mojave"){tr.push("Mojave is the dry one. Picked a syllable.");return{r:pick(["Mm.","I see.","Go on.","Hm.","…"]),tr}}
+ let{r,fam}=base(t,tr);
+ if(model==="victoria"){if(fam){r="We shan't dwell on family matters. Do go on.";tr.push("Victoria found that improper. Replaced it.")}
+  else if(Math.random()<.5){r=pick(["Quite. ","Indeed. ","How very… candid. "])+r;tr.push("Added a note of restraint.")}}
+ if(model==="vienna"&&!fam&&Math.random()<.45){r+=" "+pick(["Tell me about your mother.","And how is your mother?","Does this remind you of your mother?"]);stats.mother++;tr.push("Consulted Dr. Freud. Brought up your mother.")}
+ return{r,tr}}
+const $=id=>document.getElementById(id);
+const w=$("w"),log=$("log"),i=$("i"),model=$("model");
+$("up").onclick=()=>$("plus").classList.add("on");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("on"));
+$("menu").onclick=()=>$("side").classList.toggle("on");
+$("new").onclick=()=>location.reload();
+let bi=0;const bt=setInterval(()=>{const b=$("breath");if(!b)return clearInterval(bt);b.textContent=["Breathe in…","Hold…","Breathe out…","Hold…"][++bi%4]},2000);
+const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
+$("end").onclick=()=>{const rows=[["50-minute hour","$150.00"],[`Active listening (${stats.n} msg)`,"$0.00"],[`Pronoun reflections ×${stats.swaps}`,"$0.00"],[`Mentions of your mother ×${stats.mother}`,"$0.00"],["Insight","$0.00"],["Fern upkeep","$0.00"]];
+ $("inv").innerHTML="";rows.forEach(([a,b])=>{const d=document.createElement("div");d.innerHTML="<span></span><span></span>";d.children[0].textContent=a;d.children[1].textContent=b;$("inv").append(d)});
+ const tt=document.createElement("div");tt.className="tot";tt.innerHTML="<span>Total due</span><span>$150.00</span>";$("inv").append(tt);$("bill").classList.add("on")};
 function add(cls,txt,tag="div"){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;w.append(d);log.scrollTop=log.scrollHeight;return d}
 let first=true;
-document.getElementById("f").onsubmit=e=>{e.preventDefault();const t=i.value;if(!t.trim())return;i.value="";
- if(first){w.innerHTML="";first=false;const h=document.createElement("div");h.textContent=t.slice(0,40);document.getElementById("hist").prepend(h)}
- add("msg u",t);const m=model.value,ef=+eff.value,{r,tr}=respond(t,m);
- const secs=m==="turbo"?0.3:[0.6,1.2,3,7][ef]+Math.random();
- const ty=add("typing",ef>=2?"Thinking…":"Eliza is typing…");
- setTimeout(()=>{ty.remove();
-  if(ef>=2){const d=add("",null,"details");const s=document.createElement("summary");s.textContent=`Thought for ${secs.toFixed(1)} seconds`;
-   const ol=document.createElement("ol");[...tr,...(ef==3?["Considered Freud. Decided against it.","Waited a while so it would feel deep."]:[])].forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.append(li)});d.append(s,ol)}
+$("f").onsubmit=e=>{e.preventDefault();const t=i.value;if(!t.trim())return;i.value="";stats.n++;
+ if(first){w.innerHTML="";first=false;const h=document.createElement("div");h.textContent=t.slice(0,40);$("hist").prepend(h)}
+ add("msg u",t);const m=model.value,{r,tr}=respond(t,m);
+ if(m==="mojave"){add("msg e",r);return}
+ const vienna=m==="vienna",secs=vienna?14+Math.random()*8:2.5+Math.random()*1.5;
+ const ty=add("typing",vienna?"Eliza is reflecting…":"Eliza is considering…");
+ const stall=["Reviewing your file…","Consulting Dr. Freud…","Lighting a candle…","Adjusting the fern…","Re-reading the diploma…","Letting the silence sit…","Taking a meaningful pause…","Nodding slowly…"];
+ let k=0;const iv=vienna?setInterval(()=>{ty.textContent=stall[k++%stall.length]},1800):null;
+ setTimeout(()=>{if(iv)clearInterval(iv);ty.remove();
+  const d=add("",null,"details");const sm=document.createElement("summary");sm.textContent=`Reflected for ${secs.toFixed(1)} seconds`;
+  const extra=vienna?["Reviewed your file. It was empty.","Called Dr. Freud for a second opinion. Voicemail.","Lit a candle.","Adjusted the fern.","Let the silence sit for "+(secs-6).toFixed(1)+" seconds so it would feel deep."]:[];
+  const ol=document.createElement("ol");[...tr,...extra].forEach(x=>{const li=document.createElement("li");li.textContent=x;ol.append(li)});d.append(sm,ol);
   add("msg e",r)},secs*1000)};
 </script></body></html>
