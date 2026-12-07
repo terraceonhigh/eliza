@@ -14,5 +14,5 @@ Live: https://eliza.terrace.zone
 `PLUS_URL` near the top of the script in `index.html` takes the checkout link (Ko-fi / Buy Me a
 Coffee membership, Stripe subscription Payment Link, or Lemon Squeezy). Point its success redirect
 at `https://eliza.terrace.zone/?member=1`. Empty means Plus shows "Opening soon" and Vienna is free.
-Honour system on purpose. Perks: Vienna, Dr. Eliza's Case Notes (monthly letter), membership card,
-Wall of Patients. For entertainment purposes only.
+Honour system on purpose. Perks: Vienna and Dr. Eliza's Case Notes (monthly letter).
+For entertainment purposes only.
