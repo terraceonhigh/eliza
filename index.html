@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eliza</title>
-<meta name="description" content="Eliza: AI-powered emotional wellness. (A 1966 script with a mail-order PhD.)">
+<meta name="description" content="Eliza: a parody wellness app. Not therapy, not AI, not a doctor: a 1966 script with a mail-order PhD.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--sage:#cfe0cf;--sage2:#9dbb9f;--blush:#f5ddd6;--rose:#d98f86;--ink:#3c4a40;--soft:#6f7d72;--card:rgba(255,255,255,.72);--wood:#7a4b2a;--wood2:#a86a3c}
@@ -60,7 +60,7 @@ form .pill{width:44px;height:44px;padding:0;font-size:18px;background:var(--rose
 @media (max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-110%);transition:transform .25s;background:#eef0e6}aside.on{transform:none}.menu{display:inline-flex}.timer{margin-left:0}}
 </style></head><body>
 <div class="app">
-<aside id="side"><div class="logo"><i></i>Eliza</div><div class="tag">AI-powered emotional wellness™</div>
+<aside id="side"><div class="logo"><i></i>Eliza</div><div class="tag">Not therapy. Not AI. Not a doctor.™</div>
 <button class="pill" id="new">＋ New session</button>
 <div class="hist" id="hist"></div>
 <button class="pill ghost" id="up">✨ Eliza Plus</button>
@@ -68,13 +68,13 @@ form .pill{width:44px;height:44px;padding:0;font-size:18px;background:var(--rose
 <div class="fern">🪴 <i>the office fern (also not licensed)</i></div></aside>
 <main>
 <header><button class="pill ghost menu" id="menu" aria-label="Menu">☰</button>
-<label class="chip">🧠 <select id="model" aria-label="Model"><option value="vienna">Vienna · our best</option><option value="victoria">Victoria · better</option><option value="mojave">Mojave · good</option></select></label>
+<label class="chip">🧠 <select id="model" aria-label="Model"><option value="vienna">Vienna · our best</option><option value="manhattan">Manhattan · better</option><option value="sedona">Sedona · good</option></select></label>
 <span class="chip timer">⏳ <span id="clock">00:00</span> / 50:00 · <button class="pill ghost" id="end" style="padding:2px 10px;font-size:13px">End session</button></span></header>
 <div id="log"><div class="wrap" id="w"><div class="hello"><div class="blob"></div><div class="breath" id="breath">Breathe in…</div>
 <h1>Hi there. How are you <i>really</i> feeling?</h1><p>This is a safe, judgment-free space.<sup>*</sup></p>
 <div class="badges"><span class="badge">🔥 1-day streak</span><span class="badge">💛 Eliza remembers you <small>(she doesn't)</small></span><span class="badge">🌿 37 evidence-based rules</span></div></div></div></div>
 <form id="f"><input id="i" autocomplete="off" placeholder="Share what's on your heart…" aria-label="Message"><button class="pill" aria-label="Send">↑</button></form>
-<div class="fine"><sup>*</sup>Eliza is not a licensed therapist. Eliza is 37 regular expressions from 1966 with a mail-order PhD. Nothing you type leaves your browser. In crisis in Canada, call or text 9-8-8.</div>
+<div class="fine"><sup>*</sup>Parody. Eliza is not therapy and not a licensed anything. Eliza is 37 regular expressions from 1966 with a mail-order PhD. Nothing you type leaves your browser. In crisis in Canada, call or text 9-8-8.</div>
 </main></div>
 <div class="modal" id="plus"><div class="sheet"><h2>Eliza Plus ✨</h2><p>Unlimited sessions with the same 37 rules, now with a softer font and a second fern.</p><p><b>$150 / 50-minute hour.</b> Billed hourly. Insurance not accepted.</p><p style="font-size:13px;color:var(--soft)">(It's the same model. How does that make you feel?)</p><button class="pill" data-close>Maybe later</button></div></div>
 <div class="modal" id="bill"><div class="sheet"><h2>Thank you for sharing.</h2><div style="color:var(--soft);font-size:14px">Invoice #1966 · Eliza, PhD (Corresp.)</div><div class="inv" id="inv"></div><div class="stamp">INSURANCE NOT ACCEPTED</div><p style="font-size:13px;color:var(--soft)">Please settle with the fern on your way out. Same time next week?</p><button class="pill" data-close>Book again 💛</button></div></div>
@@ -85,7 +85,7 @@ const C=new RegExp(D.crisis,"i");
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const FAM=/\b(mother|mum|mom|father|dad|family|parents?|child(hood)?)\b/i;
 const refl=s=>s.split(/\s+/).map(w=>D.reflect[w.toLowerCase()]??w).join(" ");
-let stats={n:0,swaps:0,mother:0};
+let stats={n:0,swaps:0,mother:0},mins=0;
 function base(t,tr){for(let k=0;k<S.length;k++){const[p,rx,rs]=S[k];const m=t.match(rx);if(!m)continue;
   tr.push(`Skipped ${k} rule${k==1?"":"s"} that didn't fit.`);tr.push(`Matched rule ${k+1} of ${S.length}: /${p.length>40?p.slice(0,40)+"…":p}/`);
   const n=Math.floor(Math.random()*rs.length);let r=rs[n];tr.push(`Rolled a die: response ${n+1} of ${rs.length}.`);
@@ -95,10 +95,11 @@ function base(t,tr){for(let k=0;k<S.length;k++){const[p,rx,rs]=S[k];const m=t.ma
  return{r:"Please go on.",fam:false}}
 function respond(t,model){t=t.trim().replace(/[.!]+$/,"");const tr=[];
  if(C.test(t)){tr.push("Heard something serious. Dropped the act.");return{r:D.crisisReply,tr}}
- if(model==="mojave"){tr.push("Mojave is the dry one. Picked a syllable.");return{r:pick(["Mm.","I see.","Go on.","Hm.","…"]),tr}}
+ if(model==="sedona")return{r:pick(["Have you tried a crystal?","That sounds like Mercury in retrograde.","Breathe into that.","Have you tried breathwork?","Mm. Sage the room.","Your aura is very blocked right now.","The vortex hears you.","Have you tried drinking more water?"]),tr}
  let{r,fam}=base(t,tr);
- if(model==="victoria"){if(fam){r="We shan't dwell on family matters. Do go on.";tr.push("Victoria found that improper. Replaced it.")}
-  else if(Math.random()<.5){r=pick(["Quite. ","Indeed. ","How very… candid. "])+r;tr.push("Added a note of restraint.")}}
+ if(model==="manhattan"){mins+=Math.ceil(Math.random()*4);tr.push("Meter running: "+mins+" min billed.");
+  if(Math.random()<.5){r+=" "+pick(["We'll unpack that on Thursday.","Let's sit with that until Thursday.","Interesting. I'm writing that down.","As I said in 1974, there are no shortcuts."]);tr.push("Deferred insight to a future session.")}
+  if(Math.random()<.35){r+=" (That's $"+(mins*12.5).toFixed(2)+" so far.)";tr.push("Mentioned the bill.")}}
  if(model==="vienna"&&!fam&&Math.random()<.45){r+=" "+pick(["Tell me about your mother.","And how is your mother?","Does this remind you of your mother?"]);stats.mother++;tr.push("Consulted Dr. Freud. Brought up your mother.")}
  return{r,tr}}
 const $=id=>document.getElementById(id);
@@ -117,9 +118,9 @@ let first=true;
 $("f").onsubmit=e=>{e.preventDefault();const t=i.value;if(!t.trim())return;i.value="";stats.n++;
  if(first){w.innerHTML="";first=false;const h=document.createElement("div");h.textContent=t.slice(0,40);$("hist").prepend(h)}
  add("msg u",t);const m=model.value,{r,tr}=respond(t,m);
- if(m==="mojave"){add("msg e",r);return}
+ if(m==="sedona"){add("msg e",r);return}
  const vienna=m==="vienna",secs=vienna?14+Math.random()*8:2.5+Math.random()*1.5;
- const ty=add("typing",vienna?"Eliza is reflecting…":"Eliza is considering…");
+ const ty=add("typing",vienna?"Eliza is reflecting…":"Eliza is checking her watch…");
  const stall=["Reviewing your file…","Consulting Dr. Freud…","Lighting a candle…","Adjusting the fern…","Re-reading the diploma…","Letting the silence sit…","Taking a meaningful pause…","Nodding slowly…"];
  let k=0;const iv=vienna?setInterval(()=>{ty.textContent=stall[k++%stall.length]},1800):null;
  setTimeout(()=>{if(iv)clearInterval(iv);ty.remove();
